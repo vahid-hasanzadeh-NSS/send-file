@@ -2,7 +2,11 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#173d70">
+<meta name="description" content="سامانه مدیریت اعلان‌ها و پیگیری دریافت فایل از راهبران آموزشی">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
 <title>سامانه پیگیری فایل‌های راهبران</title>
 <style>
 :root{--bg:#f3f6fa;--card:#fff;--ink:#172235;--muted:#68758a;--line:#e4eaf1;--blue:#2459a6;--green:#16845b;--red:#c34b4b;--amber:#a96b12}
@@ -35,7 +39,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:10px}
 <body>
 <header><h1>سامانه پیگیری فایل‌های راهبران</h1><p>مدیریت اعلان‌ها، ثبت دریافت فایل‌ها و تهیه گزارش عملکرد ۱۹ راهبر</p></header>
 <main>
- <div class="topbar"><div><h2>داشبورد پیگیری</h2><div class="muted">اطلاعات این نسخه در همین مرورگر ذخیره می‌شود.</div></div><button onclick="document.getElementById('newForm').scrollIntoView({behavior:'smooth'})">＋ اعلان جدید</button></div>
+ <div class="topbar"><div><h2>داشبورد پیگیری</h2><div class="muted">اطلاعات این نسخه فعلاً در همین مرورگر ذخیره می‌شود.</div></div><div class="actions" style="margin:0"><button id="installApp" class="secondary" type="button" style="display:none">نصب برنامه</button><button onclick="document.getElementById('newForm').scrollIntoView({behavior:'smooth'})">＋ اعلان جدید</button></div></div>
  <section class="grid">
   <div class="stat"><strong id="totalAnn">۰</strong><span>کل اعلان‌ها</span></div>
   <div class="stat"><strong id="activeAnn">۰</strong><span>اعلان‌های فعال</span></div>
@@ -54,7 +58,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:10px}
  </section>
  <section><div class="topbar"><h2>فهرست اعلان‌ها</h2><span class="muted">برای هر اعلان، وضعیت ۱۹ راهبر جداگانه ثبت می‌شود.</span></div><div id="announcements"></div></section>
 </main>
-<footer>نسخه اولیه سامانه پیگیری راهبران</footer>
+<footer>سامانه پیگیری راهبران</footer>
 <div class="modal" id="editModal"><div class="dialog"><h3>ثبت / اصلاح دریافت فایل</h3><div id="editWho" class="muted" style="margin-bottom:12px"></div><label>تاریخ و ساعت دریافت (شمسی)</label><div class="date-wrap"><input id="receivedAt" class="jalali-datetime" placeholder="۱۴۰۵/۱۰/۰۴ ۱۴:۳۰" inputmode="numeric"><button type="button" onclick="openCalendar('receivedAt')">تقویم</button></div><div class="muted" style="margin-top:6px">ساعت را نیز به‌صورت ۲۴ ساعته وارد کن؛ مثال: ۱۴:۳۰</div><div class="actions"><button onclick="saveReceipt()">ذخیره وضعیت</button><button class="secondary" onclick="closeModal()">انصراف</button></div></div></div>
 <script>
 const leaders=["ابراهیم خدابخش زاده","جلال عدالت","جلیل شیری","حسن باقرزاده","حسن صابر","حسین ریحانی","حمید بهبودی","مجتبی فرهمند","محسن اسمعیلی","محسن علوی","محمد آزاد","محمد عباسی","محمدرحیم کریمیان","محمدرضا براتی","میثم ناصری","هادی الهی","هانی داب","وحید بابازاده","یونس حسینی"];
@@ -111,10 +115,24 @@ root.innerHTML=data.map(a=>{let count=Object.keys(a.receipts).length,pct=Math.ro
 <div class="ann-head"><div><h3>${esc(a.title)}</h3><div class="muted">ابلاغ: ${dateFa(a.issued)}　 |　 مهلت: ${dateFa(a.deadline)}</div>${a.note?`<p class="muted">${esc(a.note)}</p>`:""}</div><span class="pill">${a.archived?"بایگانی‌شده":"فعال"}</span></div>
 <div class="ann-stats"><span>دریافت: <b>${fa(count)} از ۱۹</b></span><span>ارسال‌نشده: <b>${fa(19-count)}</b></span><span>پیشرفت: <b>${fa(pct)}٪</b></span></div><div class="progress"><i style="width:${pct}%"></i></div>
 <div class="actions"><button class="small" onclick="reportImage(${a.id})">دریافت گزارش تصویری</button><button class="small secondary" onclick="exportCSV(${a.id})">خروجی CSV</button><button class="small secondary" onclick="toggleArchive(${a.id})">${a.archived?"بازگردانی":"بایگانی"}</button><button class="small danger" onclick="deleteAnn(${a.id})">حذف اعلان</button></div>
-<table><thead><tr><th>راهبر</th><th>وضعیت</th><th>تاریخ دریافت</th><th>عملیات</th></tr></thead><tbody>${leaders.map(n=>{let r=a.receipts[n];return `<tr><td>${n}</td><td><span class="status ${r?"yes":"no"}">${r?"دریافت شد":"ارسال نشده"}</span></td><td>${r?showJalaliDateTime(r.at):"—"}</td><td><div class="row-actions"><button class="small ${r?"secondary":""}" onclick="openReceipt(${a.id},${JSON.stringify(n)})">${r?"اصلاح / ثبت مجدد":"ثبت دریافت"}</button>${r?`<button class="small danger" onclick="undoReceipt(${a.id},${JSON.stringify(n)})">لغو</button>`:""}</div></td></tr>`}).join("")}</tbody></table>
+<table><thead><tr><th>راهبر</th><th>وضعیت</th><th>تاریخ دریافت</th><th>عملیات</th></tr></thead><tbody>${leaders.map(n=>{let r=a.receipts[n];return `<tr><td>${n}</td><td><span class="status ${r?"yes":"no"}">${r?"دریافت شد":"ارسال نشده"}</span></td><td>${r?showJalaliDateTime(r.at):"—"}</td><td><div class="row-actions"><button class="small ${r?"secondary":""}" onclick="openReceipt(${a.id}, '${n}')">${r?"اصلاح / ثبت مجدد":"ثبت دریافت"}</button>${r?`<button class="small danger" onclick="undoReceipt(${a.id}, '${n}')">لغو</button>`:""}</div></td></tr>`}).join("")}</tbody></table>
 ${a.history.length?`<details class="history"><summary>تاریخچه تغییرات (${fa(a.history.length)})</summary>${a.history.slice().reverse().map(h=>`<div>${h.leader} — ${h.action} — ${h.at?showJalaliDateTime(h.at):"بدون تاریخ"}</div>`).join("")}</details>`:""}
 </article>`}).join("")}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+// نصب‌پذیری و ذخیره نسخه آفلاین برنامه
+let installPromptEvent = null;
+const installButton = document.getElementById('installApp');
+window.addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault(); installPromptEvent = event; installButton.style.display = 'inline-block';
+});
+installButton.addEventListener('click', async () => {
+  if (!installPromptEvent) { alert('برای نصب، از منوی مرورگر گزینه Install app یا Add to Home Screen را انتخاب کن.'); return; }
+  installPromptEvent.prompt(); await installPromptEvent.userChoice; installPromptEvent = null; installButton.style.display = 'none';
+});
+window.addEventListener('appinstalled', () => { installButton.style.display = 'none'; });
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(err => console.error('Service worker:', err)));
+}
 render();
 </script>
 </body></html>
