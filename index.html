@@ -36,8 +36,6 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:10px}
 .leader-key.received{background:#e7f6ef;border-color:#b9e5d0;color:#126b49}
 .leader-key .key-mark{font-weight:bold;font-size:14px;flex:0 0 auto}
 .leader-key .key-date{display:block;font-size:9px;color:#68758a;font-weight:normal}
-.leader-tools{display:flex;justify-content:flex-end;margin-top:4px}
-.leader-undo{border:0;background:transparent;color:#a83232;padding:2px 5px;font-size:10px;min-height:24px}
 @media(max-width:720px){
  .grid{grid-template-columns:repeat(2,1fr)}.formgrid{grid-template-columns:1fr}
  header h1{font-size:19px}table{font-size:12px}th,td{padding:8px 5px}
@@ -167,12 +165,11 @@ function render(){
     <button type="button" class="leader-key ${r?"received":""}" data-action="leader" data-id="${a.id}" data-index="${i}" aria-label="${esc(n)}، ${r?"دریافت شده":"ثبت دریافت"}">
       <span class="key-mark">${r?"✓":"○"}</span><span>${esc(n)}${date}</span>
     </button>
-    ${r?`<div class="leader-tools"><button type="button" class="leader-undo" data-action="undo" data-id="${a.id}" data-index="${i}">لغو ثبت</button></div>`:""}
    </div>`;
   }).join("");
   return `<article class="announcement announcement-panel ${String(a.id)===String(activeAnnouncementId)?"active":""}" data-panel-id="${a.id}">
    <div class="ann-head"><div><h3>${esc(a.title)}</h3><div class="muted">ابلاغ: ${dateFa(a.issued)}　 |　 مهلت: ${dateFa(a.deadline)}</div>${a.note?`<p class="muted">${esc(a.note)}</p>`:""}</div><span class="pill">${a.archived?"بایگانی‌شده":"فعال"}</span></div>
-   <div class="muted" style="margin:8px 0">برای ثبت دریافت، نام راهبر را لمس کن؛ تاریخ و ساعت خودکار ثبت می‌شود. لمس نام دریافت‌شده امکان اصلاح تاریخ را می‌دهد.</div>
+   <div class="muted" style="margin:8px 0">برای ثبت دریافت، نام راهبر را لمس کن؛ تاریخ و ساعت خودکار ثبت می‌شود. لمس مجدد نام سبزرنگ، پس از تأیید، ثبت دریافت را لغو می‌کند.</div>
    <div class="ann-stats"><span>دریافت: <b>${fa(received)} از ۱۹</b></span><span>ارسال‌نشده: <b>${fa(19-received)}</b></span><span>پیشرفت: <b>${fa(pct)}٪</b></span></div>
    <div class="progress"><i style="width:${pct}%"></i></div>
    <div class="actions"><button class="small" onclick="reportImage(${a.id})">گزارش تصویری</button><button class="small secondary" onclick="exportCSV(${a.id})">خروجی CSV</button><button class="small secondary" onclick="toggleArchive(${a.id})">${a.archived?"بازگردانی":"بایگانی"}</button><button class="small danger" onclick="deleteAnn(${a.id})">حذف اعلان</button></div>
@@ -196,10 +193,8 @@ document.getElementById("announcements").addEventListener("click",function(e){
  if(!leader)return;
  if(action==="leader"){
   const a=data.find(x=>x.id===id);if(!a)return;
-  if(a.receipts&&a.receipts[leader])openReceipt(id,leader);
+  if(a.receipts&&a.receipts[leader])undoReceipt(id,leader);
   else registerReceiptNow(id,leader);
- }else if(action==="undo"){
-  undoReceipt(id,leader);
  }
 });
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
