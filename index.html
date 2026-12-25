@@ -31,7 +31,21 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}th,td{t
 .modal{display:none;position:fixed;inset:0;background:#15223888;align-items:center;justify-content:center;padding:16px;z-index:5}.modal.show{display:flex}.dialog{background:white;border-radius:16px;padding:20px;width:min(520px,100%);max-height:90vh;overflow:auto}.dialog h3{margin-top:0}
 footer{text-align:center;color:var(--muted);font-size:11px;padding:10px}
 .date-wrap{position:relative;display:flex;gap:6px;align-items:center}.date-wrap input{direction:ltr;text-align:center}.date-wrap button{flex:0 0 auto;padding:9px 11px;background:#eaf0f8;color:#234c80}.jalali-calendar{position:absolute;z-index:20;top:calc(100% + 5px);right:0;width:280px;background:#fff;border:1px solid #d8e0eb;border-radius:12px;box-shadow:0 12px 35px #17223525;padding:10px}.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.cal-head button{padding:6px 10px}.cal-title{font-weight:bold;font-size:13px}.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}.cal-grid span,.cal-grid button{padding:8px 2px;font-size:12px}.cal-grid span{color:#68758a}.cal-grid button{background:#f3f6fa;color:#172235;padding:8px 0}.cal-grid button:hover{background:#dce9f8}.cal-grid button.today{outline:1px solid #2459a6}.cal-grid button.selected{background:#2459a6;color:white}
-@media(max-width:720px){.grid{grid-template-columns:repeat(2,1fr)}.formgrid{grid-template-columns:1fr}header h1{font-size:19px}table{font-size:12px}th,td{padding:8px 5px}}
+ .leader-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:12px}
+.leader-key{display:flex;align-items:center;justify-content:center;gap:5px;min-height:42px;padding:7px 5px;border:1px solid #dce4ee;border-radius:9px;background:#f5f7fa;color:#26364b;font-size:12px;line-height:1.5;white-space:normal;overflow-wrap:anywhere;text-align:center}
+.leader-key.received{background:#e7f6ef;border-color:#b9e5d0;color:#126b49}
+.leader-key .key-mark{font-weight:bold;font-size:14px;flex:0 0 auto}
+.leader-key .key-date{display:block;font-size:9px;color:#68758a;font-weight:normal}
+.leader-tools{display:flex;justify-content:flex-end;margin-top:4px}
+.leader-undo{border:0;background:transparent;color:#a83232;padding:2px 5px;font-size:10px;min-height:24px}
+@media(max-width:720px){
+ .grid{grid-template-columns:repeat(2,1fr)}.formgrid{grid-template-columns:1fr}
+ header h1{font-size:19px}table{font-size:12px}th,td{padding:8px 5px}
+ .leader-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .leader-key{min-height:44px;padding:6px 3px;font-size:11px;border-radius:8px}
+ .announcement{padding:12px}.ann-stats{gap:8px}
+}
+@media(max-width:360px){.leader-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media print{header,.topbar,.panel,.actions,.row-actions,footer{display:none!important}body{background:white}.announcement{break-inside:avoid;border:1px solid #bbb}main{margin:0;max-width:none}.grid{display:none}}
 </style>
 </head>
@@ -86,7 +100,7 @@ function registerReceiptNow(aid,leader){
  const a=data.find(x=>x.id===aid);if(!a)return;
  const now=new Date();
  const at=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}T${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
- const old=a.receipts[leader];
+ a.receipts=a.receipts||{};a.history=a.history||[];const old=a.receipts[leader];
  a.history.push({leader,action:old?"ثبت دریافت مجدد":"ثبت دریافت",old:old?.at||null,at,changed:now.toISOString()});
  a.receipts[leader]={at};
  persist();
@@ -134,33 +148,60 @@ function reportImage(id){
  const link=document.createElement("a");link.download="گزارش-تصویری-"+a.title+".png";link.href=c.toDataURL("image/png");link.click();
 }
 let activeAnnouncementId=null;
-function selectAnnouncement(id){
- activeAnnouncementId=id;
- document.querySelectorAll(".announcement-tab").forEach(b=>b.classList.toggle("active",String(b.dataset.id)===String(id)));
- document.querySelectorAll(".announcement-panel").forEach(p=>p.classList.toggle("active",String(p.dataset.id)===String(id)));
-}
 function render(){
  let active=data.filter(a=>!a.archived);
  document.getElementById("totalAnn").textContent=fa(data.length);
  document.getElementById("activeAnn").textContent=fa(active.length);
  document.getElementById("allReceived").textContent=fa(data.reduce((s,a)=>s+Object.keys(a.receipts||{}).length,0));
- let root=document.getElementById("announcements");
+ const root=document.getElementById("announcements");
  if(!data.length){root.innerHTML='<div class="panel empty">هنوز اعلانی ثبت نشده است. از بخش «ایجاد اعلان جدید» شروع کن.</div>';return}
- if(!data.some(a=>a.id===activeAnnouncementId))activeAnnouncementId=data[0].id;
- const tabs=data.map(a=>`<button type="button" class="announcement-tab ${String(a.id)===String(activeAnnouncementId)?"active":""}" data-id="${a.id}" onclick="selectAnnouncement(${a.id})">${esc(a.title)}${a.archived?" (بایگانی)":""}</button>`).join("");
+ if(!data.some(a=>String(a.id)===String(activeAnnouncementId)))activeAnnouncementId=data[0].id;
+ const tabs=data.map(a=>`<button type="button" class="announcement-tab ${String(a.id)===String(activeAnnouncementId)?"active":""}" data-action="tab" data-id="${a.id}">${esc(a.title)}${a.archived?" (بایگانی)":""}</button>`).join("");
  const panels=data.map(a=>{
-  let count=Object.keys(a.receipts||{}).length,pct=Math.round(count/19*100);
-  return `<article class="announcement announcement-panel ${String(a.id)===String(activeAnnouncementId)?"active":""}" data-id="${a.id}">
-  <div class="ann-head"><div><h3>${esc(a.title)}</h3><div class="muted">ابلاغ: ${dateFa(a.issued)}　 |　 مهلت: ${dateFa(a.deadline)}</div>${a.note?`<p class="muted">${esc(a.note)}</p>`:""}</div><span class="pill">${a.archived?"بایگانی‌شده":"فعال"}</span></div>
-  <div class="muted" style="margin:8px 0">با زدن «ثبت دریافت»، تاریخ و ساعت همین لحظه به‌صورت خودکار ثبت می‌شود.</div>
-  <div class="ann-stats"><span>دریافت: <b>${fa(count)} از ۱۹</b></span><span>ارسال‌نشده: <b>${fa(19-count)}</b></span><span>پیشرفت: <b>${fa(pct)}٪</b></span></div><div class="progress"><i style="width:${pct}%"></i></div>
-  <div class="actions"><button class="small" onclick="reportImage(${a.id})">دریافت گزارش تصویری</button><button class="small secondary" onclick="exportCSV(${a.id})">خروجی CSV</button><button class="small secondary" onclick="toggleArchive(${a.id})">${a.archived?"بازگردانی":"بایگانی"}</button><button class="small danger" onclick="deleteAnn(${a.id})">حذف اعلان</button></div>
-  <table><thead><tr><th>راهبر</th><th>وضعیت</th><th>تاریخ دریافت</th><th>عملیات</th></tr></thead><tbody>${leaders.map(n=>{let r=a.receipts[n];return `<tr><td>${esc(n)}</td><td><span class="status ${r?"yes":"no"}">${r?"دریافت شد":"ارسال نشده"}</span></td><td>${r?showJalaliDateTime(r.at):"—"}</td><td><div class="row-actions"><button class="small ${r?"secondary":""}" onclick="${r?`openReceipt(${a.id},${JSON.stringify(n)})`:`registerReceiptNow(${a.id},${JSON.stringify(n)})`}">${r?"ویرایش تاریخ":"ثبت دریافت"}</button>${r?`<button class="small danger" onclick="undoReceipt(${a.id},${JSON.stringify(n)})">لغو</button>`:""}</div></td></tr>`}).join("")}</tbody></table>
-  ${a.history?.length?`<details class="history"><summary>تاریخچه تغییرات (${fa(a.history.length)})</summary>${a.history.slice().reverse().map(h=>`<div>${esc(h.leader)} — ${esc(h.action)} — ${h.at?showJalaliDateTime(h.at):"بدون تاریخ"}</div>`).join("")}</details>`:""}
+  const received=leaders.filter(n=>a.receipts&&a.receipts[n]).length;
+  const pct=Math.round(received/19*100);
+  const keys=leaders.map((n,i)=>{
+   const r=a.receipts&&a.receipts[n];
+   const date=r?`<span class="key-date">${showJalaliDateTime(r.at)}</span>`:"";
+   return `<div class="leader-cell">
+    <button type="button" class="leader-key ${r?"received":""}" data-action="leader" data-id="${a.id}" data-index="${i}" aria-label="${esc(n)}، ${r?"دریافت شده":"ثبت دریافت"}">
+      <span class="key-mark">${r?"✓":"○"}</span><span>${esc(n)}${date}</span>
+    </button>
+    ${r?`<div class="leader-tools"><button type="button" class="leader-undo" data-action="undo" data-id="${a.id}" data-index="${i}">لغو ثبت</button></div>`:""}
+   </div>`;
+  }).join("");
+  return `<article class="announcement announcement-panel ${String(a.id)===String(activeAnnouncementId)?"active":""}" data-panel-id="${a.id}">
+   <div class="ann-head"><div><h3>${esc(a.title)}</h3><div class="muted">ابلاغ: ${dateFa(a.issued)}　 |　 مهلت: ${dateFa(a.deadline)}</div>${a.note?`<p class="muted">${esc(a.note)}</p>`:""}</div><span class="pill">${a.archived?"بایگانی‌شده":"فعال"}</span></div>
+   <div class="muted" style="margin:8px 0">برای ثبت دریافت، نام راهبر را لمس کن؛ تاریخ و ساعت خودکار ثبت می‌شود. لمس نام دریافت‌شده امکان اصلاح تاریخ را می‌دهد.</div>
+   <div class="ann-stats"><span>دریافت: <b>${fa(received)} از ۱۹</b></span><span>ارسال‌نشده: <b>${fa(19-received)}</b></span><span>پیشرفت: <b>${fa(pct)}٪</b></span></div>
+   <div class="progress"><i style="width:${pct}%"></i></div>
+   <div class="actions"><button class="small" onclick="reportImage(${a.id})">گزارش تصویری</button><button class="small secondary" onclick="exportCSV(${a.id})">خروجی CSV</button><button class="small secondary" onclick="toggleArchive(${a.id})">${a.archived?"بازگردانی":"بایگانی"}</button><button class="small danger" onclick="deleteAnn(${a.id})">حذف اعلان</button></div>
+   <div class="leader-grid">${keys}</div>
+   ${a.history?.length?`<details class="history"><summary>تاریخچه تغییرات (${fa(a.history.length)})</summary>${a.history.slice().reverse().map(h=>`<div>${esc(h.leader)} — ${esc(h.action)} — ${h.at?showJalaliDateTime(h.at):"بدون تاریخ"}</div>`).join("")}</details>`:""}
   </article>`;
  }).join("");
  root.innerHTML=`<nav class="announcement-tabs" aria-label="اعلان‌ها">${tabs}</nav>${panels}`;
 }
+document.getElementById("announcements").addEventListener("click",function(e){
+ const btn=e.target.closest("button[data-action]");
+ if(!btn)return;
+ const action=btn.dataset.action,id=Number(btn.dataset.id),idx=Number(btn.dataset.index);
+ if(action==="tab"){
+  activeAnnouncementId=id;
+  this.querySelectorAll(".announcement-tab").forEach(b=>b.classList.toggle("active",Number(b.dataset.id)===id));
+  this.querySelectorAll(".announcement-panel").forEach(p=>p.classList.toggle("active",Number(p.dataset.panelId)===id));
+  return;
+ }
+ const leader=leaders[idx];
+ if(!leader)return;
+ if(action==="leader"){
+  const a=data.find(x=>x.id===id);if(!a)return;
+  if(a.receipts&&a.receipts[leader])openReceipt(id,leader);
+  else registerReceiptNow(id,leader);
+ }else if(action==="undo"){
+  undoReceipt(id,leader);
+ }
+});
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 render();
 </script>
