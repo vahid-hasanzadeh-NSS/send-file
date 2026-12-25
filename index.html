@@ -2,11 +2,10 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#173d70">
-<meta name="description" content="سامانه مدیریت اعلان‌ها و پیگیری دریافت فایل از راهبران آموزشی">
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <title>سامانه پیگیری فایل‌های راهبران</title>
 <style>
 :root{--bg:#f3f6fa;--card:#fff;--ink:#172235;--muted:#68758a;--line:#e4eaf1;--blue:#2459a6;--green:#16845b;--red:#c34b4b;--amber:#a96b12}
@@ -22,7 +21,7 @@ button.secondary{background:#eaf0f8;color:#234c80}button.danger{background:#fff0
 .panel{margin-bottom:18px}.formgrid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}
 label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}input,textarea{width:100%;border:1px solid #d8e0eb;border-radius:9px;padding:11px;font:inherit;font-size:13px;background:white;color:var(--ink)}
 textarea{min-height:70px;resize:vertical}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.announcement{margin-bottom:14px}.ann-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}.ann-head h3{margin:0 0 7px;font-size:16px}.pill{font-size:11px;padding:5px 9px;border-radius:20px;background:#eaf0f8;color:#31547e}
+.announcement{margin-bottom:14px}.announcement-tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;margin:0 0 10px}.announcement-tab{white-space:nowrap;background:#e8eef6;color:#234c80;border:1px solid #d7e1ee}.announcement-tab.active{background:#173d70;color:#fff;border-color:#173d70}.announcement-panel{display:none}.announcement-panel.active{display:block}.ann-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}.ann-head h3{margin:0 0 7px;font-size:16px}.pill{font-size:11px;padding:5px 9px;border-radius:20px;background:#eaf0f8;color:#31547e}
 .progress{height:8px;border-radius:20px;background:#edf1f5;overflow:hidden;margin:10px 0}.progress i{display:block;height:100%;background:var(--green)}
 .ann-stats{display:flex;gap:15px;flex-wrap:wrap;font-size:12px;color:var(--muted)}.ann-stats b{color:var(--ink)}
 table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}th,td{text-align:right;padding:10px 8px;border-bottom:1px solid var(--line)}th{font-size:11px;color:var(--muted);font-weight:normal;background:#f8fafc}
@@ -39,7 +38,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:10px}
 <body>
 <header><h1>سامانه پیگیری فایل‌های راهبران</h1><p>مدیریت اعلان‌ها، ثبت دریافت فایل‌ها و تهیه گزارش عملکرد ۱۹ راهبر</p></header>
 <main>
- <div class="topbar"><div><h2>داشبورد پیگیری</h2><div class="muted">اطلاعات این نسخه فعلاً در همین مرورگر ذخیره می‌شود.</div></div><div class="actions" style="margin:0"><button id="installApp" class="secondary" type="button" style="display:none">نصب برنامه</button><button onclick="document.getElementById('newForm').scrollIntoView({behavior:'smooth'})">＋ اعلان جدید</button></div></div>
+ <div class="topbar"><div><h2>داشبورد پیگیری</h2><div class="muted">اطلاعات این نسخه در همین مرورگر ذخیره می‌شود.</div></div><button onclick="document.getElementById('newForm').scrollIntoView({behavior:'smooth'})">＋ اعلان جدید</button></div>
  <section class="grid">
   <div class="stat"><strong id="totalAnn">۰</strong><span>کل اعلان‌ها</span></div>
   <div class="stat"><strong id="activeAnn">۰</strong><span>اعلان‌های فعال</span></div>
@@ -58,7 +57,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:10px}
  </section>
  <section><div class="topbar"><h2>فهرست اعلان‌ها</h2><span class="muted">برای هر اعلان، وضعیت ۱۹ راهبر جداگانه ثبت می‌شود.</span></div><div id="announcements"></div></section>
 </main>
-<footer>سامانه پیگیری راهبران</footer>
+<footer>سامانه پیگیری فایل‌های راهبران</footer>
 <div class="modal" id="editModal"><div class="dialog"><h3>ثبت / اصلاح دریافت فایل</h3><div id="editWho" class="muted" style="margin-bottom:12px"></div><label>تاریخ و ساعت دریافت (شمسی)</label><div class="date-wrap"><input id="receivedAt" class="jalali-datetime" placeholder="۱۴۰۵/۱۰/۰۴ ۱۴:۳۰" inputmode="numeric"><button type="button" onclick="openCalendar('receivedAt')">تقویم</button></div><div class="muted" style="margin-top:6px">ساعت را نیز به‌صورت ۲۴ ساعته وارد کن؛ مثال: ۱۴:۳۰</div><div class="actions"><button onclick="saveReceipt()">ذخیره وضعیت</button><button class="secondary" onclick="closeModal()">انصراف</button></div></div></div>
 <script>
 const leaders=["ابراهیم خدابخش زاده","جلال عدالت","جلیل شیری","حسن باقرزاده","حسن صابر","حسین ریحانی","حمید بهبودی","مجتبی فرهمند","محسن اسمعیلی","محسن علوی","محمد آزاد","محمد عباسی","محمدرحیم کریمیان","محمدرضا براتی","میثم ناصری","هادی الهی","هانی داب","وحید بابازاده","یونس حسینی"];
@@ -83,6 +82,15 @@ function persist(){localStorage.setItem(KEY,JSON.stringify(data));render()}
 function addAnnouncement(){let t=document.getElementById("title").value.trim();if(!t){alert("عنوان اعلان را وارد کن.");return}let issuedText=document.getElementById("issued").value.trim(),deadlineText=document.getElementById("deadline").value.trim(),issued=issuedText?parseJalaliDate(issuedText):"",deadline=deadlineText?parseJalaliDate(deadlineText):"";if(issuedText&&!issued){alert("تاریخ ابلاغ را به‌صورت شمسی مانند ۱۴۰۵/۱۰/۰۴ وارد کن.");return}if(deadlineText&&!deadline){alert("مهلت ارسال را به‌صورت شمسی معتبر وارد کن.");return}
 data.unshift({id:Date.now(),title:t,issued,deadline,note:document.getElementById("note").value.trim(),receipts:{},history:[],archived:false});
 ["title","issued","deadline","note"].forEach(x=>document.getElementById(x).value="");persist()}
+function registerReceiptNow(aid,leader){
+ const a=data.find(x=>x.id===aid);if(!a)return;
+ const now=new Date();
+ const at=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}T${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+ const old=a.receipts[leader];
+ a.history.push({leader,action:old?"ثبت دریافت مجدد":"ثبت دریافت",old:old?.at||null,at,changed:now.toISOString()});
+ a.receipts[leader]={at};
+ persist();
+}
 function openReceipt(aid,leader){editing={aid,leader};let a=data.find(x=>x.id===aid),r=a.receipts[leader];document.getElementById("editWho").textContent=a.title+" — "+leader;
 let now=new Date(),local=`${formatJalali(now)} ${faDigits(String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0"))}`;
 document.getElementById("receivedAt").value=r?.at?showJalaliDateTime(r.at):local;document.getElementById("editModal").classList.add("show")}
@@ -94,45 +102,71 @@ function undoReceipt(aid,leader){if(!confirm("وضعیت دریافت این ر�
 function toggleArchive(id){let a=data.find(x=>x.id===id);a.archived=!a.archived;persist()}
 function deleteAnn(id){if(!confirm("این اعلان و سوابق آن حذف شود؟"))return;data=data.filter(x=>x.id!==id);persist()}
 function exportCSV(id){let a=data.find(x=>x.id===id);let rows=[["نام راهبر","وضعیت","تاریخ دریافت"],...leaders.map(n=>[n,a.receipts[n]?"دریافت شد":"ارسال نشده",a.receipts[n]?showJalaliDateTime(a.receipts[n].at):""] )];let csv="\\uFEFF"+rows.map(r=>r.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(",")).join("\\n");let blob=new Blob([csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download="گزارش-"+a.title+".csv";link.click();URL.revokeObjectURL(url)}
-function reportImage(id){let a=data.find(x=>x.id===id),received=leaders.filter(n=>a.receipts[n]),missing=leaders.filter(n=>!a.receipts[n]);
-let c=document.createElement("canvas"),ctx=c.getContext("2d");c.width=1200;c.height=1500;
-ctx.fillStyle="#f3f6fa";ctx.fillRect(0,0,c.width,c.height);
-ctx.fillStyle="#173d70";ctx.fillRect(0,0,c.width,190);
-ctx.fillStyle="#fff";ctx.textAlign="center";ctx.font="bold 38px Tahoma";ctx.fillText("گزارش وضعیت ارسال فایل راهبران",600,75);
-ctx.font="bold 27px Tahoma";ctx.fillText(a.title,600,130);
-ctx.fillStyle="#172235";ctx.font="bold 30px Tahoma";ctx.fillText("ارسال‌شده: "+received.length+" نفر     |     ارسال‌نشده: "+missing.length+" نفر",600,250);
-ctx.fillStyle="#dfe7f0";ctx.fillRect(100,290,1000,22);ctx.fillStyle="#16845b";ctx.fillRect(100,290,1000*received.length/19,22);
-ctx.textAlign="right";ctx.font="bold 25px Tahoma";ctx.fillStyle="#16845b";ctx.fillText("دریافت شده",1100,370);
-ctx.fillStyle="#c34b4b";ctx.fillText("ارسال نشده",520,370);
-ctx.font="22px Tahoma";ctx.fillStyle="#172235";
-received.forEach((n,i)=>{let col=i<10?0:1,row=i%10,x=1100-col*520,y=420+row*75;ctx.fillText("✓  "+n,x,y);let dt=new Date(a.receipts[n].at);ctx.font="15px Tahoma";ctx.fillStyle="#68758a";ctx.fillText(dt.toLocaleDateString("fa-IR-u-ca-persian"),x,y+24);ctx.font="22px Tahoma";ctx.fillStyle="#172235"});
-missing.forEach((n,i)=>{let col=i<10?0:1,row=i%10,x=500-col*390,y=420+row*75;ctx.fillStyle="#c34b4b";ctx.fillText("○  "+n,x,y);ctx.fillStyle="#172235"});
-ctx.textAlign="center";ctx.fillStyle="#68758a";ctx.font="17px Tahoma";ctx.fillText("تاریخ تهیه گزارش: "+formatJalali(new Date()),600,1430);
-let link=document.createElement("a");link.download="گزارش-تصویری.png";link.href=c.toDataURL("image/png");link.click()}
-function render(){let active=data.filter(a=>!a.archived);document.getElementById("totalAnn").textContent=fa(data.length);document.getElementById("activeAnn").textContent=fa(active.length);document.getElementById("allReceived").textContent=fa(data.reduce((s,a)=>s+Object.keys(a.receipts).length,0));
-let root=document.getElementById("announcements");if(!data.length){root.innerHTML='<div class="panel empty">هنوز اعلانی ثبت نشده است. از بخش «ایجاد اعلان جدید» شروع کن.</div>';return}
-root.innerHTML=data.map(a=>{let count=Object.keys(a.receipts).length,pct=Math.round(count/19*100);return `<article class="announcement">
-<div class="ann-head"><div><h3>${esc(a.title)}</h3><div class="muted">ابلاغ: ${dateFa(a.issued)}　 |　 مهلت: ${dateFa(a.deadline)}</div>${a.note?`<p class="muted">${esc(a.note)}</p>`:""}</div><span class="pill">${a.archived?"بایگانی‌شده":"فعال"}</span></div>
-<div class="ann-stats"><span>دریافت: <b>${fa(count)} از ۱۹</b></span><span>ارسال‌نشده: <b>${fa(19-count)}</b></span><span>پیشرفت: <b>${fa(pct)}٪</b></span></div><div class="progress"><i style="width:${pct}%"></i></div>
-<div class="actions"><button class="small" onclick="reportImage(${a.id})">دریافت گزارش تصویری</button><button class="small secondary" onclick="exportCSV(${a.id})">خروجی CSV</button><button class="small secondary" onclick="toggleArchive(${a.id})">${a.archived?"بازگردانی":"بایگانی"}</button><button class="small danger" onclick="deleteAnn(${a.id})">حذف اعلان</button></div>
-<table><thead><tr><th>راهبر</th><th>وضعیت</th><th>تاریخ دریافت</th><th>عملیات</th></tr></thead><tbody>${leaders.map(n=>{let r=a.receipts[n];return `<tr><td>${n}</td><td><span class="status ${r?"yes":"no"}">${r?"دریافت شد":"ارسال نشده"}</span></td><td>${r?showJalaliDateTime(r.at):"—"}</td><td><div class="row-actions"><button class="small ${r?"secondary":""}" onclick="openReceipt(${a.id}, '${n}')">${r?"اصلاح / ثبت مجدد":"ثبت دریافت"}</button>${r?`<button class="small danger" onclick="undoReceipt(${a.id}, '${n}')">لغو</button>`:""}</div></td></tr>`}).join("")}</tbody></table>
-${a.history.length?`<details class="history"><summary>تاریخچه تغییرات (${fa(a.history.length)})</summary>${a.history.slice().reverse().map(h=>`<div>${h.leader} — ${h.action} — ${h.at?showJalaliDateTime(h.at):"بدون تاریخ"}</div>`).join("")}</details>`:""}
-</article>`}).join("")}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-// نصب‌پذیری و ذخیره نسخه آفلاین برنامه
-let installPromptEvent = null;
-const installButton = document.getElementById('installApp');
-window.addEventListener('beforeinstallprompt', (event) => {
-  event.preventDefault(); installPromptEvent = event; installButton.style.display = 'inline-block';
-});
-installButton.addEventListener('click', async () => {
-  if (!installPromptEvent) { alert('برای نصب، از منوی مرورگر گزینه Install app یا Add to Home Screen را انتخاب کن.'); return; }
-  installPromptEvent.prompt(); await installPromptEvent.userChoice; installPromptEvent = null; installButton.style.display = 'none';
-});
-window.addEventListener('appinstalled', () => { installButton.style.display = 'none'; });
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(err => console.error('Service worker:', err)));
+function reportImage(id){
+ const a=data.find(x=>x.id===id),received=leaders.filter(n=>a.receipts[n]),missing=leaders.filter(n=>!a.receipts[n]);
+ const c=document.createElement("canvas"),ctx=c.getContext("2d");
+ const rRows=Math.max(1,Math.ceil(received.length/2)),mRows=Math.max(1,Math.ceil(missing.length/2));
+ const secH=86+Math.max(rRows,mRows)*58;
+ c.width=1200;c.height=430+secH*2+70;
+ ctx.fillStyle="#f3f6fa";ctx.fillRect(0,0,c.width,c.height);
+ ctx.fillStyle="#173d70";ctx.fillRect(0,0,c.width,170);
+ ctx.direction="rtl";ctx.textAlign="center";ctx.fillStyle="#fff";
+ ctx.font="bold 38px Tahoma";ctx.fillText("گزارش وضعیت ارسال فایل راهبران",600,62);
+ ctx.font="bold 27px Tahoma";ctx.fillText(a.title,600,112);
+ ctx.fillStyle="#172235";ctx.font="bold 27px Tahoma";
+ ctx.fillText("دریافت‌شده: "+fa(received.length)+" نفر   |   ارسال‌نشده: "+fa(missing.length)+" نفر",600,225);
+ ctx.fillStyle="#dfe7f0";ctx.fillRect(100,260,1000,20);
+ ctx.fillStyle="#16845b";ctx.fillRect(100,260,1000*received.length/19,20);
+ function drawSection(title,items,y,color,mark){
+  ctx.fillStyle="#fff";ctx.fillRect(65,y,1070,secH-12);ctx.strokeStyle="#dce4ee";ctx.lineWidth=2;ctx.strokeRect(65,y,1070,secH-12);
+  ctx.textAlign="right";ctx.direction="rtl";ctx.fillStyle=color;ctx.font="bold 27px Tahoma";ctx.fillText(title,1080,y+40);
+  const split=Math.ceil(items.length/2);
+  items.forEach((name,i)=>{
+   const col=i<split?0:1,row=i<split?i:i-split,x=col===0?1080:565,yy=y+84+row*58;
+   ctx.font="22px Tahoma";ctx.fillStyle=color;ctx.fillText(mark,x,yy);
+   ctx.fillStyle="#172235";ctx.fillText(name,x-34,yy);
+   if(mark==="✓"){ctx.font="15px Tahoma";ctx.fillStyle="#68758a";ctx.fillText(showJalaliDateTime(a.receipts[name].at),x-34,yy+20);}
+  });
+ }
+ drawSection("دریافت شده",received,310,"#16845b","✓");
+ drawSection("ارسال نشده",missing,310+secH,"#c34b4b","○");
+ ctx.textAlign="center";ctx.direction="rtl";ctx.fillStyle="#68758a";ctx.font="17px Tahoma";ctx.fillText("تاریخ تهیه گزارش: "+formatJalali(new Date()),600,c.height-25);
+ const link=document.createElement("a");link.download="گزارش-تصویری-"+a.title+".png";link.href=c.toDataURL("image/png");link.click();
 }
+let activeAnnouncementId=null;
+function selectAnnouncement(id){
+ activeAnnouncementId=id;
+ document.querySelectorAll(".announcement-tab").forEach(b=>b.classList.toggle("active",String(b.dataset.id)===String(id)));
+ document.querySelectorAll(".announcement-panel").forEach(p=>p.classList.toggle("active",String(p.dataset.id)===String(id)));
+}
+function render(){
+ let active=data.filter(a=>!a.archived);
+ document.getElementById("totalAnn").textContent=fa(data.length);
+ document.getElementById("activeAnn").textContent=fa(active.length);
+ document.getElementById("allReceived").textContent=fa(data.reduce((s,a)=>s+Object.keys(a.receipts||{}).length,0));
+ let root=document.getElementById("announcements");
+ if(!data.length){root.innerHTML='<div class="panel empty">هنوز اعلانی ثبت نشده است. از بخش «ایجاد اعلان جدید» شروع کن.</div>';return}
+ if(!data.some(a=>a.id===activeAnnouncementId))activeAnnouncementId=data[0].id;
+ const tabs=data.map(a=>`<button type="button" class="announcement-tab ${String(a.id)===String(activeAnnouncementId)?"active":""}" data-id="${a.id}" onclick="selectAnnouncement(${a.id})">${esc(a.title)}${a.archived?" (بایگانی)":""}</button>`).join("");
+ const panels=data.map(a=>{
+  let count=Object.keys(a.receipts||{}).length,pct=Math.round(count/19*100);
+  return `<article class="announcement announcement-panel ${String(a.id)===String(activeAnnouncementId)?"active":""}" data-id="${a.id}">
+  <div class="ann-head"><div><h3>${esc(a.title)}</h3><div class="muted">ابلاغ: ${dateFa(a.issued)}　 |　 مهلت: ${dateFa(a.deadline)}</div>${a.note?`<p class="muted">${esc(a.note)}</p>`:""}</div><span class="pill">${a.archived?"بایگانی‌شده":"فعال"}</span></div>
+  <div class="muted" style="margin:8px 0">با زدن «ثبت دریافت»، تاریخ و ساعت همین لحظه به‌صورت خودکار ثبت می‌شود.</div>
+  <div class="ann-stats"><span>دریافت: <b>${fa(count)} از ۱۹</b></span><span>ارسال‌نشده: <b>${fa(19-count)}</b></span><span>پیشرفت: <b>${fa(pct)}٪</b></span></div><div class="progress"><i style="width:${pct}%"></i></div>
+  <div class="actions"><button class="small" onclick="reportImage(${a.id})">دریافت گزارش تصویری</button><button class="small secondary" onclick="exportCSV(${a.id})">خروجی CSV</button><button class="small secondary" onclick="toggleArchive(${a.id})">${a.archived?"بازگردانی":"بایگانی"}</button><button class="small danger" onclick="deleteAnn(${a.id})">حذف اعلان</button></div>
+  <table><thead><tr><th>راهبر</th><th>وضعیت</th><th>تاریخ دریافت</th><th>عملیات</th></tr></thead><tbody>${leaders.map(n=>{let r=a.receipts[n];return `<tr><td>${esc(n)}</td><td><span class="status ${r?"yes":"no"}">${r?"دریافت شد":"ارسال نشده"}</span></td><td>${r?showJalaliDateTime(r.at):"—"}</td><td><div class="row-actions"><button class="small ${r?"secondary":""}" onclick="${r?`openReceipt(${a.id},${JSON.stringify(n)})`:`registerReceiptNow(${a.id},${JSON.stringify(n)})`}">${r?"ویرایش تاریخ":"ثبت دریافت"}</button>${r?`<button class="small danger" onclick="undoReceipt(${a.id},${JSON.stringify(n)})">لغو</button>`:""}</div></td></tr>`}).join("")}</tbody></table>
+  ${a.history?.length?`<details class="history"><summary>تاریخچه تغییرات (${fa(a.history.length)})</summary>${a.history.slice().reverse().map(h=>`<div>${esc(h.leader)} — ${esc(h.action)} — ${h.at?showJalaliDateTime(h.at):"بدون تاریخ"}</div>`).join("")}</details>`:""}
+  </article>`;
+ }).join("");
+ root.innerHTML=`<nav class="announcement-tabs" aria-label="اعلان‌ها">${tabs}</nav>${panels}`;
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 render();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+ window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(err=>console.warn("Service worker:",err)));
+}
 </script>
 </body></html>
